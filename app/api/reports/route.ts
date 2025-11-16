@@ -39,11 +39,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: errors.join(" ") }, { status: 400 });
     }
 
-    const importancePreference: MbgImportancePreference =
-      typeof body.mbgImportance === "string" &&
-      importanceValues.includes(body.mbgImportance as MbgImportancePreference)
-        ? (body.mbgImportance as MbgImportancePreference)
-        : null;
+    const importancePreference = toMbgImportance(body.mbgImportance);
 
     const payload: ReportPayload = {
       isAnonymous: false,
@@ -119,4 +115,12 @@ function sanitize(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
+}
+
+function toMbgImportance(value: unknown): MbgImportancePreference {
+  if (typeof value !== "string") return null;
+  if (importanceValues.includes(value as MbgImportancePreference)) {
+    return value as MbgImportancePreference;
+  }
+  return null;
 }
