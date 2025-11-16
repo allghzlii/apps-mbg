@@ -15,8 +15,8 @@ type IncomingPayload = {
   isAnonymous?: boolean;
   reporterName?: string | null;
   reporterContact?: string | null;
-  reporterRole?: string;
-  region?: string;
+  reporterRole: string;          // wajib
+  region: string;                // wajib
   sppgName?: string | null;
   addressDetail?: string | null;
   incidentDate?: string;
@@ -41,22 +41,26 @@ export async function POST(request: Request) {
 
     const importancePreference = toMbgImportance(body.mbgImportance);
 
+    // karena sudah divalidasi di validatePayload, ini hanya fallback defensif
+    const reporterRole = body.reporterRole ?? "Masyarakat umum";
+    const region = body.region ?? "Tidak disebutkan";
+
     const payload: ReportPayload = {
-      isAnonymous: false,
+      isAnonymous: false, // kita tidak menerima laporan anonim
       reporterName: sanitize(body.reporterName),
       reporterContact: sanitize(body.reporterContact),
-      reporterRole: body.reporterRole,
-      region: body.region,
+      reporterRole,
+      region,
       sppgName: sanitize(body.sppgName),
       addressDetail: sanitize(body.addressDetail),
-      incidentDate: body.incidentDate,
-      issueCategory: body.issueCategory,
-      shortTitle: body.shortTitle,
-      description: body.description,
+      incidentDate: body.incidentDate!, // sudah dicek di validatePayload
+      issueCategory: body.issueCategory as IssueCategory,
+      shortTitle: body.shortTitle!,
+      description: body.description!,
       affectedCount: sanitize(body.affectedCount),
       evidenceInfo: sanitize(body.evidenceInfo),
-      severityLevel: body.severityLevel,
-      recommendation: body.recommendation,
+      severityLevel: body.severityLevel as SeverityLevel,
+      recommendation: body.recommendation as Recommendation,
       mbgImportance: importancePreference,
     };
 
@@ -117,7 +121,7 @@ function sanitize(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-function toMbgImportance(value: unknown): MbgImportancePreference {
+function toMbgImportance(value: unknown): MbgImportancePreference | null {
   if (typeof value !== "string") return null;
   if (importanceValues.includes(value as MbgImportancePreference)) {
     return value as MbgImportancePreference;
