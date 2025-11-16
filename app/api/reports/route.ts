@@ -40,7 +40,8 @@ export async function POST(request: Request) {
     }
 
     const importancePreference: MbgImportancePreference =
-      body.mbgImportance && importanceValues.includes(body.mbgImportance)
+      typeof body.mbgImportance === "string" &&
+      importanceValues.includes(body.mbgImportance as MbgImportancePreference)
         ? (body.mbgImportance as MbgImportancePreference)
         : null;
 
